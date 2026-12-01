@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RS-SEAFOOD — ร้านอาหารทะเลสดใหม่ ระดับพรีเมียม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Atmospheric full-page background -->
+  <div class="page-bg" id="pageBg"></div>
+  <div class="page-bg-overlay"></div>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar" id="topAnnouncement">
+    อาหารทะเลสดใหม่ ส่งตรงจากทะเลทุกวัน เปิดบริการ 10:00 - 22:00 น. • สั่งออนไลน์ส่งไวใน 45 นาที
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="nav-left">
+        <a href="#" class="brand-logo" id="brandLogo" onclick="resetAllFilters(); return false;">
+          <span class="logo-text">RS-SEAFOOD</span>
+        </a>
+        <nav class="nav-links" id="navLinks">
+          <a href="#menu-section" class="nav-link active" data-nav="all" onclick="setNavFilter('all', this)">เมนูทั้งหมด</a>
+          <a href="#menu-section" class="nav-link" data-nav="fresh" onclick="setNavFilter('fresh', this)">อาหารทะเลสด</a>
+          <a href="#menu-section" class="nav-link" data-nav="recommended" onclick="setNavFilter('recommended', this)">เมนูแนะนำ</a>
+          <a href="#menu-section" class="nav-link" data-nav="sets" onclick="setNavFilter('sets', this)">โปรโมชั่น & เซ็ต</a>
+          <button class="nav-link nav-btn" onclick="openCartModal()">
+            ตะกร้าสินค้า <span class="badge-red" id="cartBadge">0</span>
+          </button>
+          <button class="nav-link nav-btn admin-nav-btn" onclick="handleAdminClick()">
+            <span class="gear-icon">⚙</span> Admin
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-right">
+        <div class="theme-switch-wrap" title="สลับโหมดมืด/สว่าง">
+          <span class="theme-label" id="themeLabel">DARK</span>
+          <label class="theme-switch">
+            <input type="checkbox" id="themeToggle" onchange="toggleTheme()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="ค้นหาเมนู, วัตถุดิบ, หมวดหมู่..."
+            oninput="handleSearch(this.value)"
+          />
+          <span class="search-icon">🔍</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Carousel Banner -->
+  <section class="hero-section" id="heroSection">
+    <div class="hero-slides" id="heroSlides"></div>
+    <button class="hero-arrow hero-prev" onclick="prevHeroSlide()" aria-label="Previous">&#10094;</button>
+    <button class="hero-arrow hero-next" onclick="nextHeroSlide()" aria-label="Next">&#10095;</button>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="main-container">
+    <!-- Category / Tag Filter Bar -->
+    <section class="tag-filter-bar">
+      <div class="tag-list" id="categoryTagList"></div>
+      <button class="tag-all-btn" id="tagAllBtn" onclick="selectCategory('ทั้งหมด')">เมนูทั้งหมด</button>
+    </section>
+
+    <!-- Intro / Restaurant Description Banner -->
+    <section class="intro-banner">
+      <h2 class="intro-title" id="introTitle">อาหารทะเลสดใหม่ คัดสรรคุณภาพระดับพรีเมียม</h2>
+      <p class="intro-desc" id="introDesc">
+        หากคุณกำลังมองหาร้าน <strong>ซีฟู้ดสดใหม่</strong> น้ำจิ้มรสเด็ดถึงเครื่อง — RS-SEAFOOD รวบรวมวัตถุดิบเป็นๆ จากทะเลส่งตรงถึงครัวทุกวัน ทั้งกุ้งแม่น้ำเผา ปูไข่ดอง ปลากะพงนึ่งมะนาว และหอยนางรมสด เลือกสั่งได้ทั้งทานที่ร้านและเดลิเวอรี่ พร้อมระบบสั่งอาหารที่สะดวก รวดเร็ว
+      </p>
+    </section>
+
+    <!-- Popular / Featured Dishes Grid -->
+    <section class="section-block" id="menu-section">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h3 class="section-title">เมนูยอดนิยม</h3>
+          <span class="section-count" id="dishCountLabel"></span>
+        </div>
+        <div class="style-tabs" id="cookStyleTabs">
+          <button class="style-tab active" onclick="selectCookStyle('ทั้งหมด', this)">ทั้งหมด</button>
+          <button class="style-tab" onclick="selectCookStyle('ย่าง/เผา', this)">ย่าง/เผา</button>
+          <button class="style-tab" onclick="selectCookStyle('ผัด/ทอด', this)">ผัด/ทอด</button>
+          <button class="style-tab" onclick="selectCookStyle('ต้ม/นึ่ง/ยำ', this)">ต้ม/นึ่ง/ยำ</button>
+        </div>
+      </div>
+
+      <div class="poster-grid" id="dishGrid"></div>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        ไม่พบเมนูที่ค้นหา ลองเลือกหมวดหมู่อื่นหรือล้างคำค้นหา
+      </div>
+    </section>
+
+    <!-- Bottom 2-Column Section: Latest Updates & Top Ranked -->
+    <section class="bottom-two-col">
+      <!-- Left: Latest Menu & Promo Updates -->
+      <div class="bottom-col-left">
+        <div class="section-header">
+          <h3 class="section-title">อัปเดตเมนู & โปรโมชั่นล่าสุด</h3>
+          <a href="#menu-section" class="see-all-link" onclick="resetAllFilters()">ดูทั้งหมด &#8250;</a>
+        </div>
+        <div class="updates-grid" id="latestUpdatesGrid"></div>
+      </div>
+
+      <!-- Right: Top Selling Leaderboard -->
+      <div class="bottom-col-right">
+        <div class="section-header">
+          <h3 class="section-title">เมนูขายดีอันดับต้นๆ</h3>
+          <a href="#menu-section" class="see-all-link" onclick="setNavFilter('recommended')">ดูเพิ่ม &#8250;</a>
+        </div>
+        <div class="ranking-list" id="rankingList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div>
+        <strong id="footerBrand">RS-SEAFOOD</strong> — <span id="footerAddress">99 ถนนเลียบชายหาด บางแสน ชลบุรี</span>
+      </div>
+      <div>
+        โทร: <span id="footerPhone">089-999-2522</span> • เปิดบริการ: <span id="footerHours">10:00 - 22:00 น. ทุกวัน</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Dish Detail Modal -->
+  <div class="modal-backdrop" id="dishModal" onclick="closeModalOnBackdrop(event, 'dishModal')">
+    <div class="modal-card dish-modal-card">
+      <button class="modal-close" onclick="closeModal('dishModal')">&times;</button>
+      <div class="dish-modal-body" id="dishModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Modal -->
+  <div class="modal-backdrop" id="cartModal" onclick="closeModalOnBackdrop(event, 'cartModal')">
+    <div class="modal-card cart-modal-card">
+      <button class="modal-close" onclick="closeModal('cartModal')">&times;</button>
+      <h3 class="modal-title">ตะกร้าสั่งอาหาร</h3>
+      <div id="cartItemsContainer"></div>
+      <div class="cart-checkout-form" id="cartCheckoutForm" style="display: none;">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>ชื่อผู้สั่ง</label>
+            <input type="text" id="orderCustomerName" placeholder="เช่น คุณสมชาย" />
+          </div>
+          <div class="form-group">
+            <label>เบอร์โทรศัพท์</label>
+            <input type="text" id="orderCustomerPhone" placeholder="เช่น 081-234-5678" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>ประเภทการสั่ง</label>
+            <select id="orderType" onchange="toggleOrderAddressLabel()">
+              <option value="ทานที่ร้าน">ทานที่ร้าน (Dine-in)</option>
+              <option value="เดลิเวอรี่">เดลิเวอรี่ (Delivery)</option>
+              <option value="รับกลับบ้าน">รับกลับบ้าน (Takeaway)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="orderLocationLabel">หมายเลขโต๊ะ</label>
+            <input type="text" id="orderLocation" placeholder="เช่น โต๊ะ A5" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุเพิ่มเติม</label>
+          <input type="text" id="orderNote" placeholder="เช่น ไม่ใส่ผงชูรส, ขอช้อนส้อม 3 ชุด" />
+        </div>
+        <div class="cart-summary-row">
+          <span>ยอดรวมทั้งหมด</span>
+          <strong class="cart-total-price" id="cartTotalPrice">฿0</strong>
+        </div>
+        <button class="btn-primary btn-full" onclick="submitCustomerOrder()">ยืนยันการสั่งอาหาร</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-backdrop" id="adminLoginModal" onclick="closeModalOnBackdrop(event, 'adminLoginModal')">
+    <div class="modal-card login-modal-card">
+      <button class="modal-close" onclick="closeModal('adminLoginModal')">&times;</button>
+      <div class="login-header">
+        <span class="login-gear">⚙</span>
+        <h3>เข้าสู่ระบบผู้ดูแล (Admin)</h3>
+        <p>กรุณากรอกชื่อผู้ใช้และรหัสผ่านเพื่อจัดการระบบหลังบ้าน</p>
+      </div>
+      <form onsubmit="submitAdminLogin(event)" class="login-form">
+        <div class="form-group">
+          <label for="adminUsername">ชื่อผู้ใช้ (Username)</label>
+          <input type="text" id="adminUsername" placeholder="กรอกชื่อผู้ใช้" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">รหัสผ่าน (Password)</label>
+          <input type="password" id="adminPassword" placeholder="กรอกรหัสผ่าน" required autocomplete="current-password" />
+        </div>
+        <div class="login-error" id="loginError" style="display: none;">
+          ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง!
+        </div>
+        <button type="submit" class="btn-primary btn-full">เข้าสู่ระบบหลังบ้าน</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Featured Admin Dashboard Modal -->
+  <div class="modal-backdrop admin-backdrop" id="adminDashboardModal">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <div class="admin-brand">
+          <span class="logo-text">RS-ADMIN</span>
+          <span class="admin-badge">หลังบ้าน</span>
+        </div>
+        <nav class="admin-nav">
+          <button class="admin-tab-btn active" onclick="switchAdminTab('overview', this)">📊 ภาพรวมระบบ</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('menu', this)">🦞 จัดการเมนูอาหาร</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('hero', this)">🖼️ จัดการแบนเนอร์ Hero</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('orders', this)">🧾 จัดการออเดอร์ลูกค้า <span class="badge-red" id="adminPendingBadge">0</span></button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('categories', this)">🏷️ จัดการหมวดหมู่</button>
+          <button class="admin-tab-btn" onclick="switchAdminTab('settings', this)">⚙️ ตั้งค่าเว็บไซต์</button>
+        </nav>
+        <div class="admin-sidebar-footer">
+          <div class="admin-user-info">ผู้ใช้: <strong>Prct</strong></div>
+          <button class="btn-secondary btn-sm btn-full" onclick="closeAdminDashboard()">กลับหน้าร้าน</button>
+          <button class="btn-danger btn-sm btn-full" onclick="logoutAdmin()">ออกจากระบบ</button>
+        </div>
+      </aside>
+      <section class="admin-main" id="adminMainContent"></section>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
